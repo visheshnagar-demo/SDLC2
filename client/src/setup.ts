@@ -23,8 +23,8 @@ Object.defineProperty(window, 'localStorage', {
   value: localStorageMock,
 });
 
-if (typeof global !== 'undefined') {
-  Object.defineProperty(global, 'localStorage', {
+if (typeof globalThis !== 'undefined') {
+  Object.defineProperty(globalThis, 'localStorage', {
     value: localStorageMock,
   });
 }
