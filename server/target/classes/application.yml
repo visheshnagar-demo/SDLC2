@@ -1,0 +1,38 @@
+server:
+  port: ${PORT:8000}
+
+spring:
+  application:
+    name: identity-verification-server
+  datasource:
+    url: ${DATABASE_URL:jdbc:h2:mem:identitydb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;MODE=PostgreSQL}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
+    driver-class-name: ${DB_DRIVER:org.h2.Driver}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.H2Dialect
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+app:
+  jwt:
+    secret: ${JWT_SECRET_KEY:dGhpc2lzYXZlcnlzZWN1cmUyNTZiaXRzZWNyZXRrZXlmb3JpZGVudGl0eXZlcmlmaWNhdGlvbg==}
+    expiration-ms: 86400000 # 24 hours
+  crypto:
+    aes-key: ${AES_SECRET_KEY:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=} # 32-byte base64 encoded AES key
+  cors:
+    allowed-origins: ${ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://localhost:8000}
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html

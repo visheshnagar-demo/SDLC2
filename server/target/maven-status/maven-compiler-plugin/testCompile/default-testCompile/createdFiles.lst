@@ -1,0 +1,10 @@
+com\identity\verification\controller\PartnerWebhookControllerTest.class
+com\identity\verification\IdentityVerificationApplicationTests.class
+com\identity\verification\controller\DocumentControllerTest.class
+com\identity\verification\controller\VerificationControllerTest.class
+com\identity\verification\controller\AuthControllerTest.class
+com\identity\verification\controller\AdminControllerTest.class
+com\identity\verification\security\CryptoServiceTest.class
+com\identity\verification\service\AuditLogHashChainTest.class
+com\identity\verification\controller\BiometricControllerTest.class
+com\identity\verification\controller\ComplianceControllerTest.class
