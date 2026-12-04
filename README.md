@@ -1,69 +1,88 @@
+# Project
 
-
-## Frontend (client/)
+## Backend
 
 ### Prerequisites
-- Node.js 18+ and npm 8+
+- Python 3.9+
+- pip and venv
 
 ### Setup
 
-1. Install dependencies:
+1. Create and activate virtual environment:
+```bash
+python -m venv backend/.venv
+# On Windows:
+backend\.venv\Scripts\activate
+# On macOS/Linux:
+source backend/.venv/bin/activate
+```
+
+2. Install dependencies:
+```bash
+cd backend
+pip install -r requirements.txt
+cd ..
+```
+
+### Running Tests
+```bash
+cd backend
+python -m pytest -v
+cd ..
+```
+
+### Starting the Development Server
+```bash
+# Run from the repo root so that `from backend.X` imports resolve correctly
+python -m uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+The API will be available at `http://localhost:8000`
+API documentation: `http://localhost:8000/docs`
+
+## Full-Stack Local Development
+
+To run both backend and frontend together locally:
+
+### 1. Environment Setup
+```bash
+# Copy the example environment file
+cp .env.example .env
+```
+
+### 2. Start the Backend (Terminal 1)
+```bash
+python -m venv backend/.venv
+source backend/.venv/bin/activate  # On Windows: backend\.venv\Scripts\activate
+pip install -r backend/requirements.txt
+python -m uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
+```
+Backend API: `http://localhost:8000` | API Docs: `http://localhost:8000/docs`
+
+### 3. Start the Frontend (Terminal 2)
 ```bash
 cd client
 npm install
-cd ..
-```
-
-### Available Commands
-
-**Development Server:**
-```bash
-cd client
 npm run dev
-cd ..
 ```
-Opens the app at `http://localhost:5173`
+Frontend: `http://localhost:5173`
 
-**Production Build:**
-```bash
-cd client
-npm run build
-cd ..
-```
-Creates optimized build in `client/dist/`
+The frontend connects to the backend API at `http://localhost:8000` by default via the `VITE_API_BASE_URL` environment variable.
 
-**Run Tests:**
-```bash
-cd client
-npm test
-cd ..
-```
+### 4. Test Credentials
+If the app has authentication, the backend seeds ready-to-use accounts on startup
+(idempotent). These are guaranteed logged-in-able — every activation/verification
+gate (`is_active`, `is_verified`, `email_verified`, `disabled`) is set to the
+permissive value, so no manual DB step is needed:
+- **Regular user** — Email: `test@example.com`, Password: `testpassword`
+- **Admin user** (only when the app has roles/RBAC) — Email: `admin@example.com`, Password: `adminpassword`, role: `admin`
 
-**Build & Preview:**
-```bash
-cd client
-npm run preview
-cd ..
-```
-Preview production build locally
+Passwords are stored hashed with the app's own hashing utility (never in plaintext).
 
-### Environment Variables
-
-**React / Vite frontends:**
-The frontend reads `VITE_API_BASE_URL` at build time (baked into the JS bundle):
-```
-VITE_API_BASE_URL=http://localhost:8080/api
-```
-For production, pass `--build-arg VITE_API_BASE_URL=https://<backend>.run.app/api` when building the Docker image.
-
-**Angular frontends:**
-The backend URL is injected at container startup via `API_BASE_URL` env var (runtime, not build time):
-```
-API_BASE_URL=http://localhost:8080/api
-```
-For production, set `API_BASE_URL=https://<backend>.run.app/api` as a Cloud Run env var on the frontend service.
-
-### Running with the Backend
-
-The frontend requires the backend server to be running. See the **Full-Stack Local Development** section in this README for complete setup instructions.
+### Port Reference
+| Service  | Port | URL                        |
+|----------|------|----------------------------|
+| Backend  | 8000 | http://localhost:8000      |
+| Frontend | 5173 | http://localhost:5173      |
+| API Docs | 8000 | http://localhost:8000/docs |
 
