@@ -13,24 +13,53 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(() => {
-    const saved = localStorage.getItem('auth_user');
-    return saved ? JSON.parse(saved) : null;
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const saved = window.localStorage.getItem('auth_user');
+        return saved ? JSON.parse(saved) : null;
+      }
+    } catch {
+      // fallback
+    }
+    return null;
   });
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem('auth_token'));
+
+  const [token, setToken] = useState<string | null>(() => {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        return window.localStorage.getItem('auth_token');
+      }
+    } catch {
+      // fallback
+    }
+    return null;
+  });
 
   useEffect(() => {
-    if (token) {
-      localStorage.setItem('auth_token', token);
-    } else {
-      localStorage.removeItem('auth_token');
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        if (token) {
+          window.localStorage.setItem('auth_token', token);
+        } else {
+          window.localStorage.removeItem('auth_token');
+        }
+      }
+    } catch {
+      // ignore
     }
   }, [token]);
 
   useEffect(() => {
-    if (user) {
-      localStorage.setItem('auth_user', JSON.stringify(user));
-    } else {
-      localStorage.removeItem('auth_user');
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        if (user) {
+          window.localStorage.setItem('auth_user', JSON.stringify(user));
+        } else {
+          window.localStorage.removeItem('auth_user');
+        }
+      }
+    } catch {
+      // ignore
     }
   }, [user]);
 
@@ -66,3 +95,5 @@ export const useAuth = (): AuthContextType => {
   }
   return context;
 };
+
+export default AuthContext;
