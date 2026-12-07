@@ -1,0 +1,65 @@
+import React from 'react';
+import { ShieldCheck, Lock, CheckCircle2, KeyRound } from 'lucide-react';
+import LoginForm from '../components/LoginForm';
+
+const LoginPage = () => {
+  return (
+    <div className="min-h-[calc(100vh-4rem)] flex flex-col lg:flex-row bg-slate-50">
+      {/* Brand & Security Aside */}
+      <aside className="lg:w-5/12 bg-gradient-to-br from-blue-950 via-blue-900 to-slate-900 text-white p-8 lg:p-12 flex flex-col justify-between">
+        <div>
+          <div className="flex items-center gap-3 mb-8">
+            <div className="w-10 h-10 rounded-lg bg-blue-600/30 border border-blue-400/30 flex items-center justify-center text-sky-400">
+              <ShieldCheck className="w-6 h-6" />
+            </div>
+            <div>
+              <span className="font-bold text-lg tracking-tight block">VeriTrust Identity</span>
+              <span className="text-xs text-sky-300">Identity Systems & Customer Verification</span>
+            </div>
+          </div>
+
+          <h1 className="text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
+            Secure Access to Your Verification Portal
+          </h1>
+          <p className="mt-4 text-sm text-slate-300 leading-relaxed">
+            Sign in to check the status of your KYC identity verification, manage your personal profile information, or submit document assets.
+          </p>
+
+          <div className="mt-8 space-y-4 text-xs text-slate-300">
+            <div className="flex items-start gap-3">
+              <div className="p-1 rounded bg-sky-500/20 text-sky-400 mt-0.5">
+                <KeyRound className="w-4 h-4" />
+              </div>
+              <div>
+                <strong className="text-white block font-medium">Single Sign-On & RS256 Tokens</strong>
+                <span>Instant cryptographically verified session credentials.</span>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <div className="p-1 rounded bg-sky-500/20 text-sky-400 mt-0.5">
+                <CheckCircle2 className="w-4 h-4" />
+              </div>
+              <div>
+                <strong className="text-white block font-medium">Real-Time KYC Onboarding Status</strong>
+                <span>Track document OCR and biometric verification progress live.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-8 pt-6 border-t border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
+          <span>VeriTrust Systems v1.0.0</span>
+          <span>Argon2id + RS256 Enclave</span>
+        </div>
+      </aside>
+
+      {/* Main Login Form */}
+      <main className="flex-1 flex items-center justify-center p-6 sm:p-10 lg:p-12">
+        <LoginForm />
+      </main>
+    </div>
+  );
+};
+
+export default LoginPage;
