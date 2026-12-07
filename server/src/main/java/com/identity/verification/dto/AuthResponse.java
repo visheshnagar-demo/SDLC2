@@ -15,8 +15,6 @@ public class AuthResponse {
     @JsonProperty("access_token")
     private String accessToken;
 
-    private String token;
-
     @JsonProperty("token_type")
     @Builder.Default
     private String tokenType = "Bearer";
@@ -24,10 +22,6 @@ public class AuthResponse {
     @JsonProperty("expires_in")
     @Builder.Default
     private long expiresIn = 3600;
-
-    private String userId;
-    private String email;
-    private String role;
 
     private UserProfileResponse user;
 }

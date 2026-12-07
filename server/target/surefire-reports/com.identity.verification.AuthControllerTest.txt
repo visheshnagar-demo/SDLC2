@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: com.identity.verification.AuthControllerTest
 -------------------------------------------------------------------------------
-Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.85 s -- in com.identity.verification.AuthControllerTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 26.44 s -- in com.identity.verification.AuthControllerTest

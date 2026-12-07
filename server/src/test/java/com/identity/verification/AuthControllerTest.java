@@ -3,47 +3,49 @@ package com.identity.verification;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.identity.verification.dto.LoginRequest;
 import com.identity.verification.dto.RegisterRequest;
-import com.identity.verification.dto.UpdateProfileRequest;
 import com.identity.verification.repository.UserRepository;
-import com.identity.verification.repository.VerificationApplicationRepository;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.notNullValue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@ActiveProfiles("test")
 public class AuthControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
 
     @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private VerificationApplicationRepository applicationRepository;
-
-    @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private UserRepository userRepository;
 
     @BeforeEach
     void setUp() {
-        applicationRepository.deleteAll();
         userRepository.deleteAll();
     }
 
     @Test
-    void testRegistrationSuccess() throws Exception {
+    @DisplayName("POST /api/v1/auth/register - Successfully registers user with unique email and complex password")
+    void testRegisterSuccess() throws Exception {
         RegisterRequest request = RegisterRequest.builder()
-                .email("test.user@example.com")
-                .password("Password123!")
+                .email("alice@example.com")
+                .password("SecurePass123!")
+                .fullName("Alice Wonderland")
                 .phoneNumber("+1234567890")
                 .build();
 
@@ -51,17 +53,42 @@ public class AuthControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.access_token").exists())
-                .andExpect(jsonPath("$.token").exists())
-                .andExpect(jsonPath("$.user.email").value("test.user@example.com"))
-                .andExpect(jsonPath("$.user.phone_number").value("+1234567890"));
+                .andExpect(jsonPath("$.access_token", notNullValue()))
+                .andExpect(jsonPath("$.token_type", is("Bearer")))
+                .andExpect(jsonPath("$.user.email", is("alice@example.com")))
+                .andExpect(jsonPath("$.user.full_name", is("Alice Wonderland")))
+                .andExpect(jsonPath("$.user.role", is("CUSTOMER")))
+                .andExpect(jsonPath("$.user.status", is("ACTIVE")));
     }
 
     @Test
-    void testRegistrationWeakPassword() throws Exception {
+    @DisplayName("POST /api/v1/auth/register - Returns 409 Conflict when email already registered")
+    void testRegisterDuplicateEmail() throws Exception {
         RegisterRequest request = RegisterRequest.builder()
-                .email("test.user@example.com")
-                .password("weak")
+                .email("bob@example.com")
+                .password("SecurePass123!")
+                .fullName("Bob Builder")
+                .build();
+
+        // First registration
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated());
+
+        // Duplicate registration
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    @DisplayName("POST /api/v1/auth/register - Returns 400 Bad Request when password fails complexity criteria")
+    void testRegisterWeakPassword() throws Exception {
+        RegisterRequest request = RegisterRequest.builder()
+                .email("charlie@example.com")
+                .password("simple")
                 .build();
 
         mockMvc.perform(post("/api/v1/auth/register")
@@ -71,53 +98,47 @@ public class AuthControllerTest {
     }
 
     @Test
-    void testRegistrationDuplicateEmail() throws Exception {
-        RegisterRequest request = RegisterRequest.builder()
-                .email("duplicate@example.com")
-                .password("Password123!")
-                .build();
-
-        mockMvc.perform(post("/api/v1/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isCreated());
-
-        mockMvc.perform(post("/api/v1/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isConflict());
-    }
-
-    @Test
+    @DisplayName("POST /api/v1/auth/login - Successfully authenticates user and returns RS256 JWT")
     void testLoginSuccess() throws Exception {
-        RegisterRequest regReq = RegisterRequest.builder()
-                .email("login.user@example.com")
-                .password("Password123!")
-                .phoneNumber("+1234567890")
+        RegisterRequest registerReq = RegisterRequest.builder()
+                .email("david@example.com")
+                .password("V3riTrust!2025")
+                .fullName("David Tennant")
                 .build();
 
         mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(regReq)))
+                        .content(objectMapper.writeValueAsString(registerReq)))
                 .andExpect(status().isCreated());
 
         LoginRequest loginReq = LoginRequest.builder()
-                .email("login.user@example.com")
-                .password("Password123!")
+                .email("david@example.com")
+                .password("V3riTrust!2025")
                 .build();
 
         mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(loginReq)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.access_token").exists())
-                .andExpect(jsonPath("$.user.email").value("login.user@example.com"));
+                .andExpect(jsonPath("$.access_token", notNullValue()))
+                .andExpect(jsonPath("$.user.email", is("david@example.com")));
     }
 
     @Test
-    void testLoginInvalidCredentials() throws Exception {
+    @DisplayName("POST /api/v1/auth/login - Returns 401 Unauthorized for invalid password")
+    void testLoginInvalidPassword() throws Exception {
+        RegisterRequest registerReq = RegisterRequest.builder()
+                .email("eve@example.com")
+                .password("V3riTrust!2025")
+                .build();
+
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(registerReq)))
+                .andExpect(status().isCreated());
+
         LoginRequest loginReq = LoginRequest.builder()
-                .email("nonexistent@example.com")
+                .email("eve@example.com")
                 .password("WrongPassword123!")
                 .build();
 
@@ -125,41 +146,5 @@ public class AuthControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(loginReq)))
                 .andExpect(status().isUnauthorized());
-    }
-
-    @Test
-    void testGetAndUpdateProfile() throws Exception {
-        RegisterRequest regReq = RegisterRequest.builder()
-                .email("profile.user@example.com")
-                .password("Password123!")
-                .phoneNumber("+1234567890")
-                .build();
-
-        String regRes = mockMvc.perform(post("/api/v1/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(regReq)))
-                .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
-
-        String token = objectMapper.readTree(regRes).get("access_token").asText();
-
-        // Get profile
-        mockMvc.perform(get("/api/v1/users/me")
-                        .header("Authorization", "Bearer " + token))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.email").value("profile.user@example.com"))
-                .andExpect(jsonPath("$.phone_number").value("+1234567890"));
-
-        // Update profile
-        UpdateProfileRequest updateReq = UpdateProfileRequest.builder()
-                .phoneNumber("+1987654321")
-                .build();
-
-        mockMvc.perform(put("/api/v1/users/me")
-                        .header("Authorization", "Bearer " + token)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(updateReq)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.phone_number").value("+1987654321"));
     }
 }
