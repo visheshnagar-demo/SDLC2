@@ -1,152 +1,90 @@
-import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { ShieldCheck, Mail, Lock, AlertCircle, ArrowRight, KeyRound } from 'lucide-react';
-import { authApi } from '../../api/authApi';
-import { useAuth } from '../../context/AuthContext';
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { ShieldCheck, Lock, KeyRound, Award, CheckCircle2 } from 'lucide-react';
+import { LoginForm } from '../../components/auth/LoginForm';
 
 export const LoginPage: React.FC = () => {
-  const [email, setEmail] = useState('test@example.com');
-  const [password, setPassword] = useState('testpassword');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const navigate = useNavigate();
-  const { login } = useAuth();
-
-  const handleLogin = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    setError(null);
-    setLoading(true);
-
-    try {
-      const data = await authApi.login({ email, password });
-      if (data.token) {
-        const userObj = data.user || {
-          id: data.userId || 'user-id-123',
-          email: data.email || email,
-          role: data.role || (email.includes('admin') ? 'ADMIN' : email.includes('officer') ? 'COMPLIANCE_OFFICER' : 'CUSTOMER'),
-        };
-        login(data.token, userObj);
-        
-        if (userObj.role === 'ADMIN') {
-          navigate('/admin');
-        } else if (userObj.role === 'COMPLIANCE_OFFICER') {
-          navigate('/compliance');
-        } else {
-          navigate('/verify');
-        }
-      }
-    } catch (err: any) {
-      setError(err?.response?.data?.detail || err?.message || 'Invalid email or password.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fillQuickAccount = (quickEmail: string, quickRole: 'CUSTOMER' | 'COMPLIANCE_OFFICER' | 'ADMIN') => {
-    setEmail(quickEmail);
-    setPassword('testpassword');
-  };
-
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4">
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-8 max-w-md w-full">
-        <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-12 h-12 bg-blue-100 text-blue-600 rounded-xl mb-3">
-            <KeyRound className="w-6 h-6" />
-          </div>
-          <h1 className="text-2xl font-bold text-slate-900">Welcome Back</h1>
-          <p className="text-sm text-slate-500 mt-1">Sign in to your digital identity portal</p>
-        </div>
-
-        {error && (
-          <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm flex items-start space-x-2">
-            <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleLogin} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
-              Email Address
-            </label>
-            <div className="relative">
-              <Mail className="w-5 h-5 text-slate-400 absolute left-3 top-2.5" />
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="user@example.com"
-                className="w-full pl-10 pr-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm outline-none"
-              />
+    <div className="min-h-screen bg-slate-50 flex flex-col lg:flex-row antialiased">
+      {/* Brand Hero Sidebar (2-Column Split) */}
+      <aside className="relative lg:w-5/12 bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white flex flex-col justify-between p-8 lg:p-12 shadow-xl border-r border-slate-800">
+        <div>
+          <div className="flex items-center space-x-3 mb-8">
+            <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-lg">
+              <ShieldCheck className="w-6 h-6" />
+            </div>
+            <div>
+              <span className="font-bold text-xl tracking-tight text-white block">
+                VeriTrust Identity
+              </span>
+              <span className="text-xs text-cyan-400 font-medium tracking-wider uppercase">
+                Secure Authentication Gateway
+              </span>
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
-              Password
-            </label>
-            <div className="relative">
-              <Lock className="w-5 h-5 text-slate-400 absolute left-3 top-2.5" />
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••••••"
-                className="w-full pl-10 pr-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm outline-none"
-              />
+          <div className="space-y-4 max-w-lg mt-6">
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+              <Award className="w-3.5 h-3.5 mr-1.5 text-emerald-400" />
+              High-Assurance Identity Gateway
+            </span>
+            <h1 className="text-2xl lg:text-3xl font-extrabold text-white tracking-tight leading-tight">
+              Welcome to VeriTrust Customer Portal
+            </h1>
+            <p className="text-slate-300 text-sm leading-relaxed">
+              Authenticate with your registered credentials to manage your identity profile, track real-time KYC compliance status, and manage active session tokens.
+            </p>
+          </div>
+
+          <div className="mt-10 bg-slate-800/60 border border-slate-700/80 rounded-2xl p-5 space-y-3">
+            <div className="flex items-center space-x-2 text-cyan-400 font-semibold text-sm">
+              <KeyRound className="w-4 h-4" />
+              <span>RS256 JWT Signed Sessions</span>
+            </div>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              Sessions are cryptographically verified using asymmetric public/private key pairs and validated against Redis revocation sets.
+            </p>
+            <div className="pt-2 flex items-center space-x-4 text-xs text-slate-400">
+              <span className="flex items-center space-x-1">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Zero-Trust Auth</span>
+              </span>
+              <span className="flex items-center space-x-1">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                <span>MFA Supported</span>
+              </span>
             </div>
           </div>
+        </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full flex items-center justify-center space-x-2 py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl transition shadow-sm disabled:opacity-50"
-          >
-            <span>{loading ? 'Authenticating...' : 'Sign In'}</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </form>
+        <div className="mt-8 pt-6 border-t border-slate-800 text-xs text-slate-400 flex items-center justify-between">
+          <span>VeriTrust Identity Systems</span>
+          <span>Security Protocol v1.0</span>
+        </div>
+      </aside>
 
-        <div className="mt-6 pt-5 border-t border-slate-200">
-          <p className="text-xs font-semibold text-slate-500 uppercase mb-2 text-center">
-            Demo Test Profiles
-          </p>
-          <div className="grid grid-cols-3 gap-2">
-            <button
-              type="button"
-              onClick={() => fillQuickAccount('test@example.com', 'CUSTOMER')}
-              className="px-2 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium text-center truncate"
-            >
-              Customer
-            </button>
-            <button
-              type="button"
-              onClick={() => fillQuickAccount('officer@example.com', 'COMPLIANCE_OFFICER')}
-              className="px-2 py-1.5 text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-lg font-medium text-center truncate"
-            >
-              Officer
-            </button>
-            <button
-              type="button"
-              onClick={() => fillQuickAccount('admin@example.com', 'ADMIN')}
-              className="px-2 py-1.5 text-xs bg-purple-50 hover:bg-purple-100 text-purple-800 rounded-lg font-medium text-center truncate"
-            >
-              Admin
-            </button>
+      {/* Main Login Form Content */}
+      <main className="flex-1 bg-surface p-6 sm:p-10 lg:p-12 flex items-center justify-center">
+        <div className="w-full max-w-[480px] bg-white border border-slate-200 rounded-2xl shadow-sm p-8">
+          <div className="mb-6">
+            <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
+              Sign In to Your Account
+            </h2>
+            <p className="text-sm text-slate-500 mt-1">
+              Enter your verified email and password to authenticate
+            </p>
+          </div>
+
+          <LoginForm />
+
+          <div className="mt-6 pt-5 border-t border-slate-200 text-center text-sm text-slate-500">
+            Need a new verification account?{' '}
+            <Link to="/register" className="text-blue-600 hover:text-blue-800 font-semibold underline">
+              Create an Account
+            </Link>
           </div>
         </div>
-
-        <div className="mt-6 text-center text-sm text-slate-500">
-          Don't have an account?{' '}
-          <Link to="/register" className="text-blue-600 hover:underline font-medium">
-            Register now
-          </Link>
-        </div>
-      </div>
+      </main>
     </div>
   );
 };

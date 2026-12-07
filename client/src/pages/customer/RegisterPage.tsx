@@ -1,133 +1,108 @@
-import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { ShieldCheck, Mail, Lock, Phone, AlertCircle, ArrowRight } from 'lucide-react';
-import { authApi } from '../../api/authApi';
-import { useAuth } from '../../context/AuthContext';
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { ShieldCheck, KeyRound, Lock, CheckCircle2, Award, FileCheck } from 'lucide-react';
+import { RegistrationForm } from '../../components/auth/RegistrationForm';
 
 export const RegisterPage: React.FC = () => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [phoneNumber, setPhoneNumber] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const navigate = useNavigate();
-  const { login } = useAuth();
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setLoading(true);
-
-    try {
-      const data = await authApi.register({
-        email,
-        password,
-        phoneNumber,
-      });
-
-      if (data.token) {
-        const userObj = data.user || {
-          id: data.userId || 'user-id',
-          email: data.email || email,
-          role: data.role || 'CUSTOMER',
-        };
-        login(data.token, userObj);
-        navigate('/verify');
-      }
-    } catch (err: any) {
-      setError(err?.response?.data?.detail || err?.message || 'Registration failed. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4">
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-8 max-w-md w-full">
-        <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-12 h-12 bg-blue-100 text-blue-600 rounded-xl mb-3">
-            <ShieldCheck className="w-6 h-6" />
+    <div className="min-h-screen bg-slate-50 flex flex-col lg:flex-row antialiased">
+      {/* Brand Hero Sidebar (2-Column Split) */}
+      <aside className="relative lg:w-5/12 bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white flex flex-col justify-between p-8 lg:p-12 shadow-xl border-r border-slate-800">
+        <div>
+          <div className="flex items-center space-x-3 mb-8">
+            <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-lg">
+              <ShieldCheck className="w-6 h-6" />
+            </div>
+            <div>
+              <span className="font-bold text-xl tracking-tight text-white block">
+                VeriTrust Identity
+              </span>
+              <span className="text-xs text-cyan-400 font-medium tracking-wider uppercase">
+                Systems & Compliance
+              </span>
+            </div>
           </div>
-          <h1 className="text-2xl font-bold text-slate-900">Create an Account</h1>
-          <p className="text-sm text-slate-500 mt-1">Start your digital identity verification</p>
+
+          <div className="space-y-4 max-w-lg mt-6">
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-400/30">
+              <Award className="w-3.5 h-3.5 mr-1.5 text-cyan-400" />
+              Institutional-Grade Platform
+            </span>
+            <h1 className="text-2xl lg:text-3xl font-extrabold text-white tracking-tight leading-tight">
+              Institutional-Grade Identity Verification
+            </h1>
+            <p className="text-slate-300 text-sm leading-relaxed">
+              Create your unified verification account to initiate high-assurance KYC onboarding, automated document OCR extraction, and 3D biometric liveness matching.
+            </p>
+          </div>
+
+          <div className="mt-10 space-y-3.5">
+            <div className="flex items-start space-x-3">
+              <div className="p-1.5 rounded-lg bg-blue-900/60 text-cyan-400 mt-0.5 border border-blue-700/50">
+                <Lock className="w-4 h-4" />
+              </div>
+              <div>
+                <h2 className="text-sm font-semibold text-white">Argon2id Memory-Hard Hashing</h2>
+                <p className="text-xs text-slate-400">
+                  Password credentials hashed with memory-hard parameters resisting GPU/ASIC attacks.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start space-x-3">
+              <div className="p-1.5 rounded-lg bg-blue-900/60 text-cyan-400 mt-0.5 border border-blue-700/50">
+                <KeyRound className="w-4 h-4" />
+              </div>
+              <div>
+                <h2 className="text-sm font-semibold text-white">RS256 Asymmetric Tokens</h2>
+                <p className="text-xs text-slate-400">
+                  Cryptographically signed JWT sessions with zero-trust token revocation.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start space-x-3">
+              <div className="p-1.5 rounded-lg bg-blue-900/60 text-cyan-400 mt-0.5 border border-blue-700/50">
+                <FileCheck className="w-4 h-4" />
+              </div>
+              <div>
+                <h2 className="text-sm font-semibold text-white">AES-256-GCM Envelope Encryption</h2>
+                <p className="text-xs text-slate-400">
+                  PII data protected with hardware security module envelope encryption.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
 
-        {error && (
-          <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm flex items-start space-x-2">
-            <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
-              Email Address
-            </label>
-            <div className="relative">
-              <Mail className="w-5 h-5 text-slate-400 absolute left-3 top-2.5" />
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="customer@example.com"
-                className="w-full pl-10 pr-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm outline-none"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
-              Password
-            </label>
-            <div className="relative">
-              <Lock className="w-5 h-5 text-slate-400 absolute left-3 top-2.5" />
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••••••"
-                className="w-full pl-10 pr-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm outline-none"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
-              Phone Number (Optional)
-            </label>
-            <div className="relative">
-              <Phone className="w-5 h-5 text-slate-400 absolute left-3 top-2.5" />
-              <input
-                type="tel"
-                value={phoneNumber}
-                onChange={(e) => setPhoneNumber(e.target.value)}
-                placeholder="+1 (555) 000-0000"
-                className="w-full pl-10 pr-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm outline-none"
-              />
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full flex items-center justify-center space-x-2 py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl transition shadow-sm disabled:opacity-50"
-          >
-            <span>{loading ? 'Registering...' : 'Register & Start Verification'}</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </form>
-
-        <div className="mt-6 text-center text-sm text-slate-500">
-          Already have an account?{' '}
-          <Link to="/login" className="text-blue-600 hover:underline font-medium">
-            Log In
-          </Link>
+        <div className="mt-8 pt-6 border-t border-slate-800 text-xs text-slate-400 flex items-center justify-between">
+          <span>SOC2 Type II & GDPR Compliant</span>
+          <span>Version 1.0.0</span>
         </div>
-      </div>
+      </aside>
+
+      {/* Main Form Content */}
+      <main className="flex-1 bg-surface p-6 sm:p-10 lg:p-12 flex items-center justify-center">
+        <div className="w-full max-w-[540px] bg-white border border-slate-200 rounded-2xl shadow-sm p-8">
+          <div className="mb-6">
+            <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
+              Create Your Verification Account
+            </h2>
+            <p className="text-sm text-slate-500 mt-1">
+              Enter your identity details to register your customer profile
+            </p>
+          </div>
+
+          <RegistrationForm />
+
+          <div className="mt-6 pt-5 border-t border-slate-200 text-center text-sm text-slate-500">
+            Already registered on VeriTrust?{' '}
+            <Link to="/login" className="text-blue-600 hover:text-blue-800 font-semibold underline">
+              Sign In to Your Account
+            </Link>
+          </div>
+        </div>
+      </main>
     </div>
   );
 };

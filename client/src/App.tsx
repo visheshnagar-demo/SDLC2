@@ -5,6 +5,7 @@ import { Navbar } from './components/layout/Navbar';
 import { Sidebar } from './components/layout/Sidebar';
 import { RegisterPage } from './pages/customer/RegisterPage';
 import { LoginPage } from './pages/customer/LoginPage';
+import { ProfilePage } from './pages/customer/ProfilePage';
 import { VerificationWizardPage } from './pages/customer/VerificationWizardPage';
 import { StatusPage } from './pages/customer/StatusPage';
 import { ComplianceWorkbenchPage } from './pages/compliance/ComplianceWorkbenchPage';
@@ -13,7 +14,7 @@ import { PartnerConsolePage } from './pages/partner/PartnerConsolePage';
 
 const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-slate-50 flex flex-col antialiased font-sans">
       <Navbar />
       <div className="flex-1 flex">
         <Sidebar />
@@ -30,7 +31,16 @@ export const App: React.FC = () => {
         <Routes>
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/login" element={<LoginPage />} />
-          
+
+          <Route
+            path="/profile"
+            element={
+              <AppLayout>
+                <ProfilePage />
+              </AppLayout>
+            }
+          />
+
           <Route
             path="/verify"
             element={
@@ -76,7 +86,8 @@ export const App: React.FC = () => {
             }
           />
 
-          <Route path="*" element={<Navigate to="/verify" replace />} />
+          <Route path="/" element={<Navigate to="/profile" replace />} />
+          <Route path="*" element={<Navigate to="/profile" replace />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

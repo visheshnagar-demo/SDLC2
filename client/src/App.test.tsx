@@ -6,6 +6,8 @@ import App from './App';
 describe('Digital Identity Verification App', () => {
   it('renders application structure without crashing', () => {
     render(<App />);
-    expect(screen.getByText(/TrustID Platform/i)).toBeInTheDocument();
+    const elements = screen.getAllByText(/VeriTrust/i);
+    expect(elements.length).toBeGreaterThan(0);
+    expect(elements[0]).toBeInTheDocument();
   });
 });

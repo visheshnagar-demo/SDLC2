@@ -1,5 +1,6 @@
 import { axiosClient } from '../api/axiosClient';
 import { authApi } from '../api/authApi';
+import { userApi } from '../api/userApi';
 import { documentApi } from '../api/documentApi';
 import { biometricApi } from '../api/biometricApi';
 import { complianceApi } from '../api/complianceApi';
@@ -31,6 +32,7 @@ export const partnerApi = {
 export {
   axiosClient,
   authApi,
+  userApi,
   documentApi,
   biometricApi,
   complianceApi,
