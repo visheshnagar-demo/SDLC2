@@ -1,13 +1,14 @@
 package com.identity.verification.controller;
 
+import com.identity.verification.dto.AuthResponse;
+import com.identity.verification.dto.LoginRequest;
+import com.identity.verification.dto.RegisterRequest;
 import com.identity.verification.service.AuthService;
-import lombok.Data;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -16,22 +17,9 @@ public class AuthController {
 
     private final AuthService authService;
 
-    @Data
-    public static class RegisterRequest {
-        private String email;
-        private String password;
-        private String phoneNumber;
-    }
-
-    @Data
-    public static class LoginRequest {
-        private String email;
-        private String password;
-    }
-
     @PostMapping("/register")
-    public ResponseEntity<Map<String, Object>> register(@RequestBody RegisterRequest request) {
-        Map<String, Object> response = authService.register(
+    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
+        AuthResponse response = authService.registerUser(
                 request.getEmail(),
                 request.getPassword(),
                 request.getPhoneNumber()
@@ -40,8 +28,8 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<Map<String, Object>> login(@RequestBody LoginRequest request) {
-        Map<String, Object> response = authService.login(
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
+        AuthResponse response = authService.loginUser(
                 request.getEmail(),
                 request.getPassword()
         );

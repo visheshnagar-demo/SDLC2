@@ -1,13 +1,14 @@
 package com.identity.verification;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.identity.verification.controller.AuthController;
 import com.identity.verification.controller.ComplianceController;
 import com.identity.verification.controller.DocumentController;
 import com.identity.verification.controller.BiometricController;
 import com.identity.verification.controller.VerificationController;
 import com.identity.verification.domain.User;
 import com.identity.verification.domain.VerificationApplication;
+import com.identity.verification.dto.LoginRequest;
+import com.identity.verification.dto.RegisterRequest;
 import com.identity.verification.repository.UserRepository;
 import com.identity.verification.repository.VerificationApplicationRepository;
 import com.identity.verification.security.CryptoService;
@@ -59,16 +60,18 @@ public class VerificationApplicationTests {
 
     @Test
     void testAuthRegistrationAndLogin() throws Exception {
-        AuthController.RegisterRequest regReq = new AuthController.RegisterRequest();
-        regReq.setEmail("test@example.com");
-        regReq.setPassword("Password123!");
-        regReq.setPhoneNumber("+1234567890");
+        RegisterRequest regReq = RegisterRequest.builder()
+                .email("test@example.com")
+                .password("Password123!")
+                .phoneNumber("+1234567890")
+                .build();
 
         mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(regReq)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.token").exists())
+                .andExpect(jsonPath("$.access_token").exists())
                 .andExpect(jsonPath("$.userId").exists());
 
         // Duplicate registration should return 409
@@ -78,15 +81,17 @@ public class VerificationApplicationTests {
                 .andExpect(status().isConflict());
 
         // Login
-        AuthController.LoginRequest loginReq = new AuthController.LoginRequest();
-        loginReq.setEmail("test@example.com");
-        loginReq.setPassword("Password123!");
+        LoginRequest loginReq = LoginRequest.builder()
+                .email("test@example.com")
+                .password("Password123!")
+                .build();
 
         mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(loginReq)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.token").exists());
+                .andExpect(jsonPath("$.token").exists())
+                .andExpect(jsonPath("$.access_token").exists());
     }
 
     @Test
