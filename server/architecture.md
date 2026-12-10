@@ -47,7 +47,31 @@ graph TD
 - (no server/ files found yet)
 
 ## Frontend Modules (client/)
-- (no client/ files found yet)
+- client/postcss.config.js
+- client/public/env.js
+- client/src/App.jsx
+- client/src/App.test.jsx
+- client/src/components/auth/AccountInfoCard.jsx
+- client/src/components/auth/ForgotPasswordForm.jsx
+- client/src/components/auth/LoginForm.jsx
+- client/src/components/auth/PasswordStrengthMeter.jsx
+- client/src/components/auth/RegisterForm.jsx
+- client/src/components/auth/ResetPasswordForm.jsx
+- client/src/components/auth/SecurityAuditTable.jsx
+- client/src/components/auth/TokenStatusCard.jsx
+- client/src/components/layout/AppLayout.jsx
+- client/src/components/layout/AuthLayout.jsx
+- client/src/context/AuthContext.jsx
+- client/src/main.jsx
+- client/src/services/api.js
+- client/src/setup.js
+- client/src/views/ForgotPasswordPage.jsx
+- client/src/views/LoginPage.jsx
+- client/src/views/RegisterPage.jsx
+- client/src/views/ResetPasswordPage.jsx
+- client/src/views/UserProfilePage.jsx
+- client/tailwind.config.js
+- client/vite.config.js
 
 ## API Endpoints
 - None
