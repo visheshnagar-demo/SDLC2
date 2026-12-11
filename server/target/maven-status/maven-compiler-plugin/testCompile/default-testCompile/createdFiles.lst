@@ -1,1 +1,3 @@
+com\identity\auth\controller\VerificationControllerTest.class
+com\identity\auth\service\OcrServiceTest.class
 com\identity\auth\controller\AuthControllerTest.class
