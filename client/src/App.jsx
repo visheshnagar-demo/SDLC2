@@ -6,8 +6,9 @@ import RegisterPage from './views/RegisterPage';
 import ForgotPasswordPage from './views/ForgotPasswordPage';
 import ResetPasswordPage from './views/ResetPasswordPage';
 import UserProfilePage from './views/UserProfilePage';
+import DocumentVerificationPage from './views/DocumentVerificationPage';
 import AppLayout from './components/layout/AppLayout';
-import { FileText, Camera, CheckSquare, History, ArrowLeft } from 'lucide-react';
+import { Camera, CheckSquare, History, ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 // Protected Route Component
@@ -49,14 +50,14 @@ const PipelinePlaceholder = ({ title, scrumCode, phase, description, icon: Icon 
         </div>
         <h2 className="text-xl font-bold text-on-surface">{title} Module</h2>
         <p className="text-sm text-text-secondary leading-relaxed">
-          This downstream stage is scheduled in the Epic roadmap ({scrumCode}). User authentication and JWT session token generation ({scrumCode === 'SCRUM-543-A' ? 'Current' : 'SCRUM-543-A'}) are fully implemented and verified.
+          This downstream stage is scheduled in the Epic roadmap ({scrumCode}). User authentication (SCRUM-543-A) and Document Upload & OCR Processing (SCRUM-543-B) are fully implemented and verified.
         </p>
         <div className="pt-4">
           <Link
-            to="/profile"
+            to="/documents"
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary-container transition"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Return to Security & Profile
+            <ArrowLeft className="w-3.5 h-3.5" /> Return to Document Verification
           </Link>
         </div>
       </div>
@@ -88,13 +89,7 @@ const AppRoutes = () => {
         path="/documents"
         element={
           <ProtectedRoute>
-            <PipelinePlaceholder
-              title="Identity Document OCR"
-              scrumCode="SCRUM-543-B"
-              phase="Phase 2"
-              description="Upload ID Cards, Passports, and Driver Licenses for automated MRZ/OCR extraction."
-              icon={FileText}
-            />
+            <DocumentVerificationPage />
           </ProtectedRoute>
         }
       />
@@ -144,7 +139,7 @@ const AppRoutes = () => {
       {/* Fallback Redirection */}
       <Route
         path="/"
-        element={<Navigate to={isAuthenticated ? '/profile' : '/login'} replace />}
+        element={<Navigate to={isAuthenticated ? '/documents' : '/login'} replace />}
       />
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>

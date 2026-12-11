@@ -71,4 +71,56 @@ export const authApi = {
   },
 };
 
+export const verificationApi = {
+  getMyVerification: async () => {
+    const response = await apiClient.get('/api/v1/verifications/me');
+    return response.data;
+  },
+
+  createVerification: async (data = {}) => {
+    const response = await apiClient.post('/api/v1/verifications', data);
+    return response.data;
+  },
+
+  getVerificationById: async (id) => {
+    const response = await apiClient.get(`/api/v1/verifications/${id}`);
+    return response.data;
+  },
+};
+
+export const documentApi = {
+  uploadDocument: async (applicationId, formData, onUploadProgress) => {
+    const response = await apiClient.post(
+      `/api/v1/verifications/${applicationId}/documents`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+        onUploadProgress,
+      }
+    );
+    return response.data;
+  },
+
+  getDocuments: async (applicationId) => {
+    const response = await apiClient.get(`/api/v1/verifications/${applicationId}/documents`);
+    return response.data;
+  },
+
+  getDocumentById: async (applicationId, docId) => {
+    const response = await apiClient.get(
+      `/api/v1/verifications/${applicationId}/documents/${docId}`
+    );
+    return response.data;
+  },
+
+  reprocessDocument: async (applicationId, docId) => {
+    const response = await apiClient.post(
+      `/api/v1/verifications/${applicationId}/documents/${docId}/reprocess`
+    );
+    return response.data;
+  },
+};
+
 export default apiClient;
