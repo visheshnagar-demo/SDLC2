@@ -1,40 +1,35 @@
 package com.identity.verification.controller;
 
-import com.identity.verification.dto.UpdateProfileRequest;
-import com.identity.verification.dto.UserProfileResponse;
-import com.identity.verification.entity.User;
-import com.identity.verification.exception.GlobalExceptionHandler.UnauthorizedException;
-import com.identity.verification.service.UserService;
-import lombok.RequiredArgsConstructor;
+import com.identity.verification.domain.User;
+import com.identity.verification.dto.AuthDtos.*;
+import com.identity.verification.service.AuthService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/users")
-@RequiredArgsConstructor
+@Tag(name = "User Profile", description = "Current User Profile Management")
 public class UserController {
 
-    private final UserService userService;
+    private final AuthService authService;
+
+    public UserController(AuthService authService) {
+        this.authService = authService;
+    }
 
     @GetMapping("/me")
-    public ResponseEntity<UserProfileResponse> getCurrentUserProfile(@AuthenticationPrincipal User currentUser) {
-        if (currentUser == null) {
-            throw new UnauthorizedException("Authenticated user context not found");
-        }
-        UserProfileResponse profile = userService.getProfile(currentUser.getId());
-        return ResponseEntity.ok(profile);
+    @Operation(summary = "Get current authenticated user profile")
+    public ResponseEntity<UserDto> getMe(@AuthenticationPrincipal User user) {
+        return ResponseEntity.ok(authService.getCurrentUser(user));
     }
 
     @PutMapping("/me")
-    public ResponseEntity<UserProfileResponse> updateCurrentUserProfile(
-            @AuthenticationPrincipal User currentUser,
-            @RequestBody UpdateProfileRequest request
-    ) {
-        if (currentUser == null) {
-            throw new UnauthorizedException("Authenticated user context not found");
-        }
-        UserProfileResponse updated = userService.updateProfile(currentUser.getId(), request);
-        return ResponseEntity.ok(updated);
+    @Operation(summary = "Update current user profile")
+    public ResponseEntity<UserDto> updateMe(@AuthenticationPrincipal User user,
+                                           @RequestBody UpdateUserRequest request) {
+        return ResponseEntity.ok(authService.updateProfile(user, request));
     }
 }

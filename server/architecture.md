@@ -36,6 +36,7 @@ graph TD
 
 ## Frontend Modules (client/)
 - client/postcss.config.js
+- client/public/env.js
 - client/src/App.test.tsx
 - client/src/App.tsx
 - client/src/api/adminApi.ts
@@ -69,10 +70,9 @@ graph TD
 - client/src/pages/admin/AuditTrailTable.tsx
 - client/src/pages/admin/SystemConfigPanel.tsx
 - client/src/pages/compliance/ApplicationDetailDrawer.tsx
-- client/src/pages/compliance/ComplianceWorkbenchPage.tsx
-- client/src/pages/customer/BiometricCheckStep.tsx
 - client/src/setup.js
 - client/src/setup.ts
+- client/src/vite-env.d.ts
 - client/tailwind.config.js
 - client/vite.config.ts
 

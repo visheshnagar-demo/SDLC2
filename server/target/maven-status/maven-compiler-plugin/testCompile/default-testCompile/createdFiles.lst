@@ -1,2 +1,1 @@
-com\identity\verification\UserControllerTest.class
-com\identity\verification\AuthControllerTest.class
+com\identity\verification\IdentityVerificationApplicationTests.class
