@@ -17,77 +17,94 @@ engine = create_engine(
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
-def override_get_db():
-    db = TestingSessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
-
-
-@pytest.fixture(autouse=True)
-def setup_database():
+@pytest.fixture(scope="session", autouse=True)
+def setup_test_db():
     Base.metadata.create_all(bind=engine)
-    app.dependency_overrides[get_db] = override_get_db
     yield
     Base.metadata.drop_all(bind=engine)
-    app.dependency_overrides.clear()
 
 
 @pytest.fixture
-def client():
+def db_session():
+    connection = engine.connect()
+    transaction = connection.begin()
+    session = TestingSessionLocal(bind=connection)
+
+    yield session
+
+    session.close()
+    transaction.rollback()
+    connection.close()
+
+
+@pytest.fixture
+def client(db_session):
+    def override_get_db():
+        try:
+            yield db_session
+        finally:
+            pass
+
+    app.dependency_overrides[get_db] = override_get_db
     with TestClient(app) as test_client:
         yield test_client
+    app.dependency_overrides.clear()
 
 
-def test_add_new_task_and_list(client):
-    """Scenario 1: Adding a new task - User types 'Buy groceries' and adds it; appears in the task list."""
-    response = client.post("/api/v1/tasks", json={"title": "Buy groceries"})
-    assert response.status_code in [200, 201]
-
-    list_res = client.get("/api/v1/tasks")
-    assert list_res.status_code == 200
-    assert "Buy groceries" in list_res.text
-
-
-def test_empty_task_not_added(client):
-    """Scenario 1 Edge Cases: Empty task description should not be added."""
-    # Empty string
-    response = client.post("/api/v1/tasks", json={"title": ""})
-    assert response.status_code in [400, 422]
-
-    # Whitespace only
-    response_ws = client.post("/api/v1/tasks", json={"title": "   "})
-    assert response_ws.status_code in [400, 422]
+# Scenario 1: Adding a new task
+def test_add_new_task(client):
+    payload = {"title": "Buy groceries"}
+    response = client.post("/api/v1/tasks", json=payload)
+    assert response.status_code == 201
+    data = response.json()
+    assert data["title"] == "Buy groceries"
+    assert data["is_completed"] is False
+    assert "id" in data
 
 
-def test_mark_task_completed_and_unmark(client):
-    """Scenario 2: Marking a task as completed & unmarking on toggle."""
-    # Add task
+# Scenario 1 Edge Cases: Empty task description should not be added
+def test_add_task_empty_rejected(client):
+    res_empty = client.post("/api/v1/tasks", json={"title": ""})
+    assert res_empty.status_code == 422
+
+    res_whitespace = client.post("/api/v1/tasks", json={"title": "   "})
+    assert res_whitespace.status_code == 422
+
+
+# Scenario 2: Marking a task as completed
+def test_mark_task_completed(client):
     create_res = client.post("/api/v1/tasks", json={"title": "Buy groceries"})
+    assert create_res.status_code == 201
     task_id = create_res.json()["id"]
+    assert create_res.json()["is_completed"] is False
 
-    # Mark as completed
     patch_res = client.patch(f"/api/v1/tasks/{task_id}", json={"is_completed": True})
     assert patch_res.status_code == 200
     assert patch_res.json()["is_completed"] is True
 
-    # Edge case: Clicking an already completed task should unmark it
+
+# Scenario 2 Edge Cases: Clicking an already completed task should unmark it
+def test_unmark_completed_task(client):
+    create_res = client.post("/api/v1/tasks", json={"title": "Buy groceries"})
+    task_id = create_res.json()["id"]
+
+    patch_res = client.patch(f"/api/v1/tasks/{task_id}", json={"is_completed": True})
+    assert patch_res.status_code == 200
+    assert patch_res.json()["is_completed"] is True
+
     unmark_res = client.patch(f"/api/v1/tasks/{task_id}", json={"is_completed": False})
     assert unmark_res.status_code == 200
     assert unmark_res.json()["is_completed"] is False
 
 
+# Scenario 3: Deleting a task
 def test_delete_task(client):
-    """Scenario 3: Deleting a task - permanently removes task from the list."""
-    # Add task
     create_res = client.post("/api/v1/tasks", json={"title": "Buy groceries"})
+    assert create_res.status_code == 201
     task_id = create_res.json()["id"]
 
-    # Delete task
     del_res = client.delete(f"/api/v1/tasks/{task_id}")
-    assert del_res.status_code in [200, 204]
+    assert del_res.status_code == 204
 
-    # Verify task is no longer in list
-    list_res = client.get("/api/v1/tasks")
-    assert "Buy groceries" not in list_res.text
+    get_res = client.get(f"/api/v1/tasks/{task_id}")
+    assert get_res.status_code == 404
