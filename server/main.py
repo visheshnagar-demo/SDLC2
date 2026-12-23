@@ -1,25 +1,44 @@
+"""FastAPI main application entrypoint."""
+
+import os
 from contextlib import asynccontextmanager
+from typing import List
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from server.config import settings
 from server.database import init_db
-from server.routers import tasks, health
+from server.routers.health import router as health_router
+from server.routers.tasks import router as tasks_router
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Initialize database tables on startup
+    """Application lifespan manager."""
     init_db()
     yield
 
 
-app = FastAPI(title=settings.PROJECT_NAME, version=settings.VERSION, lifespan=lifespan)
+app = FastAPI(
+    title=settings.PROJECT_NAME,
+    version=settings.VERSION,
+    lifespan=lifespan,
+)
 
-# Configure CORS
-origins = settings.ALLOWED_ORIGINS
-if isinstance(origins, str):
-    origins = [o.strip() for o in origins.split(",") if o.strip()]
+# Also run init_db immediately for direct test imports
+init_db()
+
+# CORS configuration
+allowed_origins_env = os.getenv("ALLOWED_ORIGINS")
+if allowed_origins_env:
+    origins: List[str] = [
+        o.strip() for o in allowed_origins_env.split(",") if o.strip()
+    ]
+else:
+    if isinstance(settings.ALLOWED_ORIGINS, list):
+        origins = settings.ALLOWED_ORIGINS
+    else:
+        origins = [str(settings.ALLOWED_ORIGINS)]
 
 app.add_middleware(
     CORSMiddleware,
@@ -29,19 +48,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Include routers under /api/v1 prefix
-app.include_router(tasks.router, prefix=settings.API_V1_STR)
-app.include_router(health.router, prefix=settings.API_V1_STR)
+# Register routers
+app.include_router(health_router, prefix=settings.API_V1_STR)
+app.include_router(health_router)
+app.include_router(tasks_router, prefix=settings.API_V1_STR)
 
 
 @app.get("/")
 def root():
-    return {
-        "message": "Welcome to Simple Task Tracker API",
-        "docs_url": "/docs",
-        "health_url": f"{settings.API_V1_STR}/health",
-    }
-
-
-# Ensure tables exist even if lifespan hasn't triggered
-init_db()
+    """Root endpoint redirecting / describing the API."""
+    return {"message": "Welcome to Task Tracker API", "docs": "/docs"}

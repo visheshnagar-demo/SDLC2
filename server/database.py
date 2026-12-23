@@ -1,13 +1,20 @@
+"""Database connection and session management."""
+
+import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
-from server.config import settings
 
-# SQLite needs connect_args check_same_thread=False
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./app.db")
+
 connect_args = {}
-if settings.DATABASE_URL.startswith("sqlite"):
+if DATABASE_URL.startswith("sqlite"):
     connect_args = {"check_same_thread": False}
 
-engine = create_engine(settings.DATABASE_URL, connect_args=connect_args)
+engine = create_engine(
+    DATABASE_URL,
+    connect_args=connect_args,
+    echo=False,
+)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
@@ -15,6 +22,7 @@ Base = declarative_base()
 
 
 def get_db():
+    """Dependency that yields a database session."""
     db = SessionLocal()
     try:
         yield db
@@ -23,4 +31,5 @@ def get_db():
 
 
 def init_db():
+    """Initialize database tables idempotently."""
     Base.metadata.create_all(bind=engine)

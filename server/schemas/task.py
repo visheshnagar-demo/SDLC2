@@ -1,43 +1,43 @@
+"""Pydantic schemas for request and response validation."""
+
 from datetime import datetime
-from typing import Optional, List
+from typing import List, Optional
 from pydantic import BaseModel, Field, field_validator
 
 
 class TaskBase(BaseModel):
-    title: str
-    description: Optional[str] = None
-
-
-class TaskCreate(BaseModel):
     title: str = Field(
         ..., min_length=1, max_length=255, description="Title of the task"
     )
     description: Optional[str] = Field(None, description="Optional task description")
+    is_completed: bool = Field(default=False, description="Completion status")
 
     @field_validator("title")
     @classmethod
-    def validate_title_non_empty(cls, v: str) -> str:
-        stripped = v.strip()
-        if not stripped:
-            raise ValueError("Task title cannot be empty or whitespace only")
-        return stripped
+    def title_must_not_be_blank(cls, v: str) -> str:
+        if not v or not v.strip():
+            raise ValueError("Task title must not be empty or whitespace only.")
+        return v.strip()
+
+
+class TaskCreate(TaskBase):
+    pass
 
 
 class TaskUpdate(BaseModel):
     title: Optional[str] = Field(
-        None, min_length=1, max_length=255, description="Updated title"
+        None, min_length=1, max_length=255, description="Updated task title"
     )
-    description: Optional[str] = Field(None, description="Updated description")
-    is_completed: Optional[bool] = Field(None, description="Completion status")
+    description: Optional[str] = Field(None, description="Updated task description")
+    is_completed: Optional[bool] = Field(None, description="Updated completion status")
 
     @field_validator("title")
     @classmethod
-    def validate_title_optional(cls, v: Optional[str]) -> Optional[str]:
+    def validate_title_if_present(cls, v: Optional[str]) -> Optional[str]:
         if v is not None:
-            stripped = v.strip()
-            if not stripped:
-                raise ValueError("Task title cannot be empty or whitespace only")
-            return stripped
+            if not v.strip():
+                raise ValueError("Task title must not be empty or whitespace only.")
+            return v.strip()
         return v
 
 
@@ -51,6 +51,7 @@ class TaskResponse(BaseModel):
 
     class Config:
         from_attributes = True
+        orm_mode = True
 
 
 class TaskPageResponse(BaseModel):
@@ -63,4 +64,3 @@ class TaskPageResponse(BaseModel):
 class HealthResponse(BaseModel):
     status: str = "ok"
     version: str = "1.0.0"
-    timestamp: datetime

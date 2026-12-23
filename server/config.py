@@ -1,17 +1,17 @@
+"""Application configuration."""
+
+import json
+import os
 from typing import List, Union
-from pydantic_settings import BaseSettings
 from pydantic import field_validator
+from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    PROJECT_NAME: str = "Simple Task Tracker API"
+    PROJECT_NAME: str = "Task Tracker API"
     VERSION: str = "1.0.0"
     API_V1_STR: str = "/api/v1"
-
-    # Database configuration - defaults to local SQLite file
-    DATABASE_URL: str = "sqlite:///./tasks.db"
-
-    # CORS settings - list of allowed origins or comma-separated string
+    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./app.db")
     ALLOWED_ORIGINS: Union[List[str], str] = [
         "http://localhost:5173",
         "http://localhost:3000",
@@ -21,16 +21,22 @@ class Settings(BaseSettings):
 
     @field_validator("ALLOWED_ORIGINS", mode="before")
     @classmethod
-    def assemble_cors_origins(cls, v: Union[str, List[str]]) -> List[str]:
-        if isinstance(v, str) and not v.startswith("["):
+    def parse_allowed_origins(cls, v: Union[str, List[str]]) -> List[str]:
+        if isinstance(v, str):
+            if v.strip().startswith("[") and v.strip().endswith("]"):
+                try:
+                    return json.loads(v)
+                except Exception:
+                    pass
             return [i.strip() for i in v.split(",") if i.strip()]
-        elif isinstance(v, (list, str)):
-            return v  # type: ignore
-        raise ValueError(v)
+        elif isinstance(v, (list, tuple)):
+            return [str(i) for i in v]
+        return ["*"]
 
     class Config:
         env_file = ".env"
         extra = "ignore"
+        case_sensitive = True
 
 
 settings = Settings()

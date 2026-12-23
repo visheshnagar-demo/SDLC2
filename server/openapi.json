@@ -1,16 +1,61 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Simple Task Tracker API",
+    "title": "Task Tracker API",
     "version": "1.0.0"
   },
   "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health Check",
+        "description": "Health check endpoint.",
+        "operationId": "health_check_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health Check",
+        "description": "Health check endpoint.",
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/tasks": {
       "get": {
         "tags": [
-          "Tasks"
+          "tasks"
         ],
         "summary": "List Tasks",
+        "description": "Retrieve tasks with optional pagination and filtering.",
         "operationId": "list_tasks_api_v1_tasks_get",
         "parameters": [
           {
@@ -34,11 +79,11 @@
               "type": "integer",
               "maximum": 100,
               "minimum": 1,
-              "description": "Max number of items to return",
+              "description": "Max items to return",
               "default": 20,
               "title": "Limit"
             },
-            "description": "Max number of items to return"
+            "description": "Max items to return"
           },
           {
             "name": "is_completed",
@@ -84,10 +129,11 @@
       },
       "post": {
         "tags": [
-          "Tasks"
+          "tasks"
         ],
-        "summary": "Create Task",
-        "operationId": "create_task_api_v1_tasks_post",
+        "summary": "Create New Task",
+        "description": "Create a new task.",
+        "operationId": "create_new_task_api_v1_tasks_post",
         "requestBody": {
           "required": true,
           "content": {
@@ -125,10 +171,11 @@
     "/api/v1/tasks/{task_id}": {
       "get": {
         "tags": [
-          "Tasks"
+          "tasks"
         ],
-        "summary": "Get Task",
-        "operationId": "get_task_api_v1_tasks__task_id__get",
+        "summary": "Read Task",
+        "description": "Get a task by its ID.",
+        "operationId": "read_task_api_v1_tasks__task_id__get",
         "parameters": [
           {
             "name": "task_id",
@@ -165,10 +212,11 @@
       },
       "patch": {
         "tags": [
-          "Tasks"
+          "tasks"
         ],
-        "summary": "Update Task",
-        "operationId": "update_task_api_v1_tasks__task_id__patch",
+        "summary": "Modify Task",
+        "description": "Update task completion status or title/description.",
+        "operationId": "modify_task_api_v1_tasks__task_id__patch",
         "parameters": [
           {
             "name": "task_id",
@@ -215,10 +263,11 @@
       },
       "delete": {
         "tags": [
-          "Tasks"
+          "tasks"
         ],
-        "summary": "Delete Task",
-        "operationId": "delete_task_api_v1_tasks__task_id__delete",
+        "summary": "Remove Task",
+        "description": "Delete a task permanently.",
+        "operationId": "remove_task_api_v1_tasks__task_id__delete",
         "parameters": [
           {
             "name": "task_id",
@@ -247,30 +296,10 @@
         }
       }
     },
-    "/api/v1/health": {
-      "get": {
-        "tags": [
-          "Health"
-        ],
-        "summary": "Health Check",
-        "operationId": "health_check_api_v1_health_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HealthResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/": {
       "get": {
         "summary": "Root",
+        "description": "Root endpoint redirecting / describing the API.",
         "operationId": "root__get",
         "responses": {
           "200": {
@@ -311,17 +340,9 @@
             "type": "string",
             "title": "Version",
             "default": "1.0.0"
-          },
-          "timestamp": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Timestamp"
           }
         },
         "type": "object",
-        "required": [
-          "timestamp"
-        ],
         "title": "HealthResponse"
       },
       "TaskCreate": {
@@ -344,6 +365,12 @@
             ],
             "title": "Description",
             "description": "Optional task description"
+          },
+          "is_completed": {
+            "type": "boolean",
+            "title": "Is Completed",
+            "description": "Completion status",
+            "default": false
           }
         },
         "type": "object",
@@ -443,7 +470,7 @@
               }
             ],
             "title": "Title",
-            "description": "Updated title"
+            "description": "Updated task title"
           },
           "description": {
             "anyOf": [
@@ -455,7 +482,7 @@
               }
             ],
             "title": "Description",
-            "description": "Updated description"
+            "description": "Updated task description"
           },
           "is_completed": {
             "anyOf": [
@@ -467,7 +494,7 @@
               }
             ],
             "title": "Is Completed",
-            "description": "Completion status"
+            "description": "Updated completion status"
           }
         },
         "type": "object",

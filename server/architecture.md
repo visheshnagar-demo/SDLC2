@@ -34,22 +34,46 @@ graph TD
 
 ## Backend Modules (server/)
 - server/__init__.py
+- server/api/__init__.py
+- server/api/v1/__init__.py
+- server/api/v1/tasks.py
 - server/config.py
-- server/crud.py
+- server/crud/__init__.py
+- server/crud/task.py
 - server/database.py
 - server/main.py
-- server/models.py
+- server/models/__init__.py
+- server/models/task.py
 - server/routers/__init__.py
 - server/routers/health.py
 - server/routers/tasks.py
-- server/schemas.py
+- server/schemas/__init__.py
+- server/schemas/task.py
 - server/tests/__init__.py
 - server/tests/conftest.py
 - server/tests/test_health.py
 - server/tests/test_tasks.py
 
 ## Frontend Modules (client/)
-- (no client/ files found yet)
+- client/postcss.config.js
+- client/public/env.js
+- client/src/App.jsx
+- client/src/App.test.jsx
+- client/src/components/EmptyState.jsx
+- client/src/components/TaskFilterTabs.jsx
+- client/src/components/TaskForm.jsx
+- client/src/components/TaskForm.test.jsx
+- client/src/components/TaskItem.jsx
+- client/src/components/TaskItem.test.jsx
+- client/src/components/TaskList.jsx
+- client/src/components/TaskStats.jsx
+- client/src/components/TopNavBar.jsx
+- client/src/main.jsx
+- client/src/pages/TaskTrackerPage.jsx
+- client/src/services/api.js
+- client/src/setup.js
+- client/tailwind.config.js
+- client/vite.config.js
 
 ## API Endpoints
 - GET /api/v1/tasks
