@@ -51,9 +51,9 @@ def client(db_session):
     app.dependency_overrides.clear()
 
 
-# Scenario 1: Adding a new task
-def test_add_new_task(client):
-    payload = {"title": "Buy groceries"}
+# TC-BE-01: Create Task with Valid Title
+def test_create_task_valid(client):
+    payload = {"title": "Buy groceries", "description": "Milk, eggs, bread"}
     response = client.post("/api/v1/tasks", json=payload)
     assert response.status_code == 201
     data = response.json()
@@ -62,8 +62,8 @@ def test_add_new_task(client):
     assert "id" in data
 
 
-# Scenario 1 Edge Cases: Empty task description should not be added
-def test_add_task_empty_rejected(client):
+# TC-BE-02: Create Task Validation (Empty / Whitespace Title)
+def test_create_task_empty_title_validation(client):
     res_empty = client.post("/api/v1/tasks", json={"title": ""})
     assert res_empty.status_code == 422
 
@@ -71,7 +71,36 @@ def test_add_task_empty_rejected(client):
     assert res_whitespace.status_code == 422
 
 
-# Scenario 2: Marking a task as completed
+# TC-BE-03: List Tasks
+def test_list_tasks(client):
+    client.post("/api/v1/tasks", json={"title": "Task A"})
+    client.post("/api/v1/tasks", json={"title": "Task B"})
+
+    response = client.get("/api/v1/tasks")
+    assert response.status_code == 200
+    data = response.json()
+    assert "items" in data or isinstance(data, list)
+
+
+# TC-BE-04: Get Task by ID
+def test_get_task_by_id(client):
+    create_res = client.post("/api/v1/tasks", json={"title": "Task to find"})
+    assert create_res.status_code == 201
+    task_id = create_res.json()["id"]
+
+    response = client.get(f"/api/v1/tasks/{task_id}")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["id"] == task_id
+    assert data["title"] == "Task to find"
+
+
+def test_get_task_not_found(client):
+    response = client.get("/api/v1/tasks/nonexistent-id-999")
+    assert response.status_code == 404
+
+
+# TC-BE-05: Mark Task as Completed
 def test_mark_task_completed(client):
     create_res = client.post("/api/v1/tasks", json={"title": "Buy groceries"})
     assert create_res.status_code == 201
@@ -83,8 +112,8 @@ def test_mark_task_completed(client):
     assert patch_res.json()["is_completed"] is True
 
 
-# Scenario 2 Edge Cases: Clicking an already completed task should unmark it
-def test_unmark_completed_task(client):
+# TC-BE-06: Unmark / Toggle Completed Task
+def test_unmark_task_completed(client):
     create_res = client.post("/api/v1/tasks", json={"title": "Buy groceries"})
     task_id = create_res.json()["id"]
 
@@ -97,7 +126,7 @@ def test_unmark_completed_task(client):
     assert unmark_res.json()["is_completed"] is False
 
 
-# Scenario 3: Deleting a task
+# TC-BE-07: Delete Task
 def test_delete_task(client):
     create_res = client.post("/api/v1/tasks", json={"title": "Buy groceries"})
     assert create_res.status_code == 201
@@ -108,3 +137,8 @@ def test_delete_task(client):
 
     get_res = client.get(f"/api/v1/tasks/{task_id}")
     assert get_res.status_code == 404
+
+
+def test_delete_task_not_found(client):
+    del_res = client.delete("/api/v1/tasks/nonexistent-id-999")
+    assert del_res.status_code == 404
