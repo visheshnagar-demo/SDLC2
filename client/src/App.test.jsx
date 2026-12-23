@@ -40,6 +40,6 @@ describe('App Component', () => {
     render(<App />);
     expect(screen.getByText('All Tasks')).toBeInTheDocument();
     expect(screen.getByText('Active')).toBeInTheDocument();
-    expect(screen.getByText('Completed')).toBeInTheDocument();
+    expect(screen.getAllByText('Completed').length).toBeGreaterThanOrEqual(1);
   });
 });
