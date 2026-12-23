@@ -25,9 +25,6 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Also run init_db immediately for direct test imports
-init_db()
-
 # CORS configuration
 allowed_origins_env = os.getenv("ALLOWED_ORIGINS")
 if allowed_origins_env:
